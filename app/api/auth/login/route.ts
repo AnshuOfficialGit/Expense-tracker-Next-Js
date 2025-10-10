@@ -4,7 +4,6 @@ import { NextResponse } from "next/server";
 import { loginSchema } from "@/mvc/validations/login";
 import jwt from "jsonwebtoken";
 const JWT_SECRET = process.env.JWT_SECRET || "mysecretkey";
-
 export async function POST(request: Request) {
     try {
         const body = await request.json();
@@ -39,11 +38,7 @@ export async function POST(request: Request) {
             JWT_SECRET,
             { expiresIn: "1d" }
         );
-
-
-        existingUser.token = token;
-        await existingUser.save();
-        return NextResponse.json(
+        const response = NextResponse.json(
             {
                 status: 201,
                 message: "User login successfully!",
@@ -51,11 +46,18 @@ export async function POST(request: Request) {
                     id: existingUser._id,
                     name: existingUser.name,
                     email: existingUser.email,
-                    token: token,
                 },
             },
             { status: 201 }
         );
+        response.cookies.set('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: 'strict',
+            path: '/',
+            maxAge: 60 * 60 * 24, // 1 day
+        });
+        return response;
     } catch (error: any) {
         return NextResponse.json(
             { status: 500, message: "Something went wrong!", error: error.message },

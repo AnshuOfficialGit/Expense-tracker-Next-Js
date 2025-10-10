@@ -1,5 +1,4 @@
 "use client";
-import type React from "react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -18,51 +17,38 @@ import {
 } from "@/components/ui/card";
 import { Eye, EyeOff, DollarSign } from "lucide-react";
 import LoginService from "@/mvc/services/auth/login";
+
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  // ✅ Formik initial values
+
   const initialValues = {
     email: "",
     password: "",
   };
-  // ✅ Yup validation schema
   const validationSchema = Yup.object({
     email: Yup.string()
       .email("Invalid email format")
       .required("Email is required"),
     password: Yup.string().required("Password is required"),
   });
-  // ✅ Formik setup
   const formik = useFormik({
     initialValues,
     validationSchema,
     async onSubmit(values, { resetForm }) {
       try {
         setIsLoading(true);
-        const response: any = await LoginService.loginUser(values);
-        // console.log("Response Login", response);
-        if (response?.data?.status === 201) {
-          toast.success(response?.data?.message);
-          setTimeout(() => {
-            setIsLoading(false);
-            localStorage.setItem("token", response.data.data.token);
-            localStorage.setItem("name", response.data.data.name);
-            localStorage.setItem("email", response.data.data.email);
-            router.push("/dashboard");
-          }, 1500);
-          resetForm();
-        } else if (response?.status === 400) {
-          toast.error(response.response?.data?.message);
-          setIsLoading(false);
-        } else {
-          toast.error(response?.data?.message || "Validation Issue!!");
-          setIsLoading(false);
+        const response = await LoginService.loginUser(values);
+        console.log(response);
+        if (response.status === 201) {
+          toast.success(response.data.message);
+          router.push("/dashboard");
         }
-      } catch (error) {
+      } catch (error: any) {
+        // Axios error.response is thrown from LoginService
+        toast.error(error?.data?.message || "Something went wrong!!");
         setIsLoading(false);
-        toast.error("Something went wrong!!");
       }
     },
   });
@@ -148,7 +134,7 @@ export default function LoginPage() {
           </form>
           {/* Link to Register */}
           <div className="mt-6 text-center text-sm text-slate-500">
-            Don&apos;t have an account ?{" "}
+            Don&apos;t have an account?{" "}
             <Link href="/register" className="text-primary font-medium">
               Register
             </Link>

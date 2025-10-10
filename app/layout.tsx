@@ -6,9 +6,9 @@ import "./globals.css";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 export const metadata: Metadata = {
-  title: "v0 App",
-  description: "Created with v0",
-  generator: "v0.app",
+  title: "Expense Tracker",
+  description: "An app that tracker you expenses",
+  generator: "Anshu Sharma",
 };
 
 export default function RootLayout({

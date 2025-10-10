@@ -1,12 +1,19 @@
-import DashboardLayout from "@/components/dashboard-layout"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Progress } from "@/components/ui/progress"
-import { ExpenseTrendChart } from "@/components/expense-trend-chart"
-import { CategoryPieChart } from "@/components/category-pie-chart"
-import { RecentExpensesTable } from "@/components/recent-expenses-table"
-import { DollarSign, Users, FolderOpen, TrendingUp } from "lucide-react"
+import DashboardLayout from "@/components/dashboard-layout";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { ExpenseTrendChart } from "@/components/expense-trend-chart";
+import { CategoryPieChart } from "@/components/category-pie-chart";
+import { RecentExpensesTable } from "@/components/recent-expenses-table";
+import { DollarSign, Users, FolderOpen, TrendingUp } from "lucide-react";
 
 export default function DashboardPage() {
+ 
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -14,18 +21,26 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card className="border-slate-200 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">Total Expenses</CardTitle>
+              <CardTitle className="text-sm font-medium text-slate-600">
+                Total Expenses
+              </CardTitle>
               <DollarSign className="h-4 w-4 text-slate-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-slate-800">$12,345.67</div>
-              <p className="text-xs text-emerald-600 mt-1">+2.5% from last month</p>
+              <div className="text-2xl font-bold text-slate-800">
+                $12,345.67
+              </div>
+              <p className="text-xs text-emerald-600 mt-1">
+                +2.5% from last month
+              </p>
             </CardContent>
           </Card>
 
           <Card className="border-slate-200 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">Total Categories</CardTitle>
+              <CardTitle className="text-sm font-medium text-slate-600">
+                Total Categories
+              </CardTitle>
               <FolderOpen className="h-4 w-4 text-slate-400" />
             </CardHeader>
             <CardContent>
@@ -36,7 +51,9 @@ export default function DashboardPage() {
 
           <Card className="border-slate-200 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">Active Users</CardTitle>
+              <CardTitle className="text-sm font-medium text-slate-600">
+                Active Users
+              </CardTitle>
               <Users className="h-4 w-4 text-slate-400" />
             </CardHeader>
             <CardContent>
@@ -47,7 +64,9 @@ export default function DashboardPage() {
 
           <Card className="border-slate-200 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">Monthly Budget</CardTitle>
+              <CardTitle className="text-sm font-medium text-slate-600">
+                Monthly Budget
+              </CardTitle>
               <TrendingUp className="h-4 w-4 text-slate-400" />
             </CardHeader>
             <CardContent>
@@ -65,7 +84,9 @@ export default function DashboardPage() {
           <Card className="border-slate-200 shadow-sm">
             <CardHeader>
               <CardTitle className="text-slate-800">Expense Trends</CardTitle>
-              <CardDescription className="text-slate-600">Monthly expense overview</CardDescription>
+              <CardDescription className="text-slate-600">
+                Monthly expense overview
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <ExpenseTrendChart />
@@ -74,8 +95,12 @@ export default function DashboardPage() {
 
           <Card className="border-slate-200 shadow-sm">
             <CardHeader>
-              <CardTitle className="text-slate-800">Category Distribution</CardTitle>
-              <CardDescription className="text-slate-600">Spending by category</CardDescription>
+              <CardTitle className="text-slate-800">
+                Category Distribution
+              </CardTitle>
+              <CardDescription className="text-slate-600">
+                Spending by category
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <CategoryPieChart />
@@ -87,7 +112,9 @@ export default function DashboardPage() {
         <Card className="border-slate-200 shadow-sm">
           <CardHeader>
             <CardTitle className="text-slate-800">Recent Expenses</CardTitle>
-            <CardDescription className="text-slate-600">Latest expense entries</CardDescription>
+            <CardDescription className="text-slate-600">
+              Latest expense entries
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <RecentExpensesTable />
@@ -95,5 +122,5 @@ export default function DashboardPage() {
         </Card>
       </div>
     </DashboardLayout>
-  )
+  );
 }

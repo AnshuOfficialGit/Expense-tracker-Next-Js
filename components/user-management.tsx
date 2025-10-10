@@ -1,16 +1,32 @@
-"use client"
-
-import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Switch } from "@/components/ui/switch"
+"use client";
+import { useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import {
   Plus,
   Search,
@@ -25,279 +41,245 @@ import {
   Phone,
   Calendar,
   DollarSign,
-} from "lucide-react"
+} from "lucide-react";
+import { toast } from "react-toastify";
+import userService from "@/mvc/services/users/users";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import { useRouter } from "next/navigation";
 
-const users = [
-  {
-    id: 1,
-    name: "John Doe",
-    email: "john.doe@company.com",
-    phone: "+1 (555) 123-4567",
-    role: "Employee",
-    department: "Marketing",
-    status: "active",
-    totalExpenses: 2456.78,
-    expenseCount: 23,
-    lastActivity: "2024-01-15",
-    joinedDate: "2023-06-15",
-    avatar: "/user-1.png",
-  },
-  {
-    id: 2,
-    name: "Jane Smith",
-    email: "jane.smith@company.com",
-    phone: "+1 (555) 234-5678",
-    role: "Manager",
-    department: "Sales",
-    status: "active",
-    totalExpenses: 3789.45,
-    expenseCount: 31,
-    lastActivity: "2024-01-14",
-    joinedDate: "2023-03-20",
-    avatar: "/user-2.png",
-  },
-  {
-    id: 3,
-    name: "Mike Johnson",
-    email: "mike.johnson@company.com",
-    phone: "+1 (555) 345-6789",
-    role: "Employee",
-    department: "IT",
-    status: "active",
-    totalExpenses: 1234.56,
-    expenseCount: 18,
-    lastActivity: "2024-01-13",
-    joinedDate: "2023-08-10",
-    avatar: "/user-3.png",
-  },
-  {
-    id: 4,
-    name: "Sarah Wilson",
-    email: "sarah.wilson@company.com",
-    phone: "+1 (555) 456-7890",
-    role: "Admin",
-    department: "HR",
-    status: "active",
-    totalExpenses: 567.89,
-    expenseCount: 12,
-    lastActivity: "2024-01-12",
-    joinedDate: "2023-01-15",
-    avatar: "/user-4.png",
-  },
-  {
-    id: 5,
-    name: "David Brown",
-    email: "david.brown@company.com",
-    phone: "+1 (555) 567-8901",
-    role: "Employee",
-    department: "Finance",
-    status: "inactive",
-    totalExpenses: 0,
-    expenseCount: 0,
-    lastActivity: "2023-12-20",
-    joinedDate: "2023-11-01",
-    avatar: "/user-5.png",
-  },
-  {
-    id: 6,
-    name: "Lisa Garcia",
-    email: "lisa.garcia@company.com",
-    phone: "+1 (555) 678-9012",
-    role: "Manager",
-    department: "Operations",
-    status: "active",
-    totalExpenses: 4567.23,
-    expenseCount: 42,
-    lastActivity: "2024-01-15",
-    joinedDate: "2023-02-28",
-    avatar: "/user-6.png",
-  },
-]
-
-const roles = ["Employee", "Manager", "Admin", "Finance Manager"]
-const departments = ["Marketing", "Sales", "IT", "HR", "Finance", "Operations", "Legal"]
-
-const roleColors: Record<string, string> = {
-  Employee: "bg-blue-100 text-blue-800 border-blue-200",
-  Manager: "bg-green-100 text-green-800 border-green-200",
-  Admin: "bg-purple-100 text-purple-800 border-purple-200",
-  "Finance Manager": "bg-orange-100 text-orange-800 border-orange-200",
-}
+const roles = ["Employee", "Manager", "Admin", "Finance Manager"];
+const departments = [
+  "Marketing",
+  "Sales",
+  "IT",
+  "HR",
+  "Finance",
+  "Operations",
+  "Legal",
+];
 
 const statusColors: Record<string, string> = {
   active: "bg-green-100 text-green-800 border-green-200",
   inactive: "bg-gray-100 text-gray-800 border-gray-200",
-  suspended: "bg-red-100 text-red-800 border-red-200",
-}
-
+};
 export function UserManagement() {
-  const [searchTerm, setSearchTerm] = useState("")
-  const [roleFilter, setRoleFilter] = useState("all")
-  const [statusFilter, setStatusFilter] = useState("all")
-  const [departmentFilter, setDepartmentFilter] = useState("all")
-  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
-  const [editingUser, setEditingUser] = useState<(typeof users)[0] | null>(null)
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<(typeof users)[0] | null>(
+    null
+  );
+  const [users, setUsers] = useState([]);
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
+  const fetchUser = async () => {
+    try {
+      const response = await userService.listUsers(page, limit);
 
+      setUsers(response.data.data);
+      setTotalPages(response.data.pagination.totalPages);
+    } catch (error) {}
+  };
+  useEffect(() => {
+    fetchUser();
+  }, [page]);
   const filteredUsers = users.filter((user) => {
     const matchesSearch =
-      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.department.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesRole = roleFilter === "all" || user.role === roleFilter
-    const matchesStatus = statusFilter === "all" || user.status === statusFilter
-    const matchesDepartment = departmentFilter === "all" || user.department === departmentFilter
-
-    return matchesSearch && matchesRole && matchesStatus && matchesDepartment
-  })
-
-  const activeUsers = users.filter((user) => user.status === "active").length
-  const totalExpenses = users.reduce((sum, user) => sum + user.totalExpenses, 0)
-  const avgExpensePerUser = totalExpenses / users.length
-
+      user?.user_id?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user?.user_id?.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus =
+      statusFilter === "all" || user?.user_id?.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+  const activeUsers = users.filter(
+    (user) => user?.user_id?.status === "active"
+  ).length;
+  const totalExpenses = users.reduce(
+    (sum, user) => sum + user.totalExpenses,
+    0
+  );
+  const avgExpensePerUser = totalExpenses / users.length;
+  const initialValues = {
+    name: "",
+    email: "",
+    password: "",
+    mobile: "",
+  };
+  const validationSchema = Yup.object({
+    name: Yup.string().required("Name is required!"),
+    email: Yup.string()
+      .email("Invalid email format")
+      .required("Email is required!"),
+    password: Yup.string().required("Password is required!"),
+    mobile: Yup.string()
+      .matches(/^[0-9]+$/, "Mobile must be digits only")
+      .required("Mobile is required!"),
+  });
+  const formik = useFormik({
+    initialValues: initialValues,
+    validationSchema: validationSchema,
+    async onSubmit(values, { resetForm }) {
+      try {
+        setIsLoading(true);
+        const response: any = await userService.addUsers(values);
+        console.log("Response ", response.status);
+        if (response?.data?.status === 201) {
+          toast.success(response?.data?.message);
+          setTimeout(() => {
+            setIsLoading(false);
+            router.push("/users");
+          }, 1500);
+          setIsAddDialogOpen(false);
+          resetForm();
+          fetchUser();
+        } else if (response?.status === 400) {
+          toast.error(response.response?.data?.message);
+          setIsLoading(false);
+        } else {
+          toast.error(response?.data?.message || "Validation Issue!!");
+          setIsLoading(false);
+        }
+      } catch (error) {
+        setIsLoading(false);
+        toast.error("Something went wrong!!");
+      }
+    },
+  });
   return (
     <div className="space-y-6">
       {/* Page header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-card-foreground">User Management</h1>
-          <p className="text-muted-foreground">Manage users, roles, and permissions</p>
+          <h1 className="text-3xl font-bold text-card-foreground">
+            User Management
+          </h1>
+          <p className="text-muted-foreground">Manage users.</p>
         </div>
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
           <DialogTrigger asChild>
             <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
               <Plus className="mr-2 h-4 w-4" />
-              Add User
+              {editingUser ? "Edit User" : "Add User"}
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-lg">
+          <DialogContent className="sm:max-w-lg rounded-lg p-6 bg-white shadow-lg">
             <DialogHeader>
-              <DialogTitle>{editingUser ? "Edit User" : "Add New User"}</DialogTitle>
+              <DialogTitle className="text-lg font-semibold text-gray-900">
+                {editingUser ? "Edit User" : "Add New User"}
+              </DialogTitle>
+              <p className="text-sm text-gray-500">
+                Fill in the details to {editingUser ? "update" : "add"} a user.
+              </p>
             </DialogHeader>
-            <div className="space-y-4">
+
+            <form onSubmit={formik.handleSubmit} className="mt-4 space-y-4">
+              {/* Name & Email */}
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
+                <div className="space-y-1">
                   <Label htmlFor="name">Full Name</Label>
-                  <Input id="name" placeholder="Enter full name" defaultValue={editingUser?.name || ""} />
+                  <Input
+                    id="name"
+                    name="name"
+                    placeholder="Enter full name"
+                    value={formik.values.name}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    className="w-full border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  {formik.touched.name && formik.errors.name && (
+                    <p className="text-sm text-red-500">{formik.errors.name}</p>
+                  )}
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1">
                   <Label htmlFor="email">Email</Label>
                   <Input
                     id="email"
                     type="email"
-                    placeholder="user@company.com"
-                    defaultValue={editingUser?.email || ""}
+                    name="email"
+                    placeholder="Please enter your email"
+                    value={formik.values.email}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    className="w-full border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
                   />
+                  {formik.touched.email && formik.errors.email && (
+                    <p className="text-sm text-red-500">
+                      {formik.errors.email}
+                    </p>
+                  )}
                 </div>
               </div>
+
+              {/* Password & Phone */}
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="phone">Phone</Label>
-                  <Input id="phone" placeholder="+1 (555) 123-4567" defaultValue={editingUser?.phone || ""} />
+                <div className="space-y-1">
+                  <Label htmlFor="password">Password</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    name="password"
+                    placeholder="Please enter password"
+                    value={formik.values.password}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    className="w-full border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  {formik.touched.password && formik.errors.password && (
+                    <p className="text-sm text-red-500">
+                      {formik.errors.password}
+                    </p>
+                  )}
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="role">Role</Label>
-                  <Select defaultValue={editingUser?.role || ""}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {roles.map((role) => (
-                        <SelectItem key={role} value={role}>
-                          {role}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                <div className="space-y-1">
+                  <Label htmlFor="mobile">Mobile</Label>
+                  <Input
+                    id="mobile"
+                    name="mobile"
+                    placeholder="Please enter mobile number"
+                    value={formik.values.mobile}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    className="w-full border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  {formik.touched.mobile && formik.errors.mobile && (
+                    <p className="text-sm text-red-500">
+                      {formik.errors.mobile}
+                    </p>
+                  )}
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="department">Department</Label>
-                <Select defaultValue={editingUser?.department || ""}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select department" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {departments.map((dept) => (
-                      <SelectItem key={dept} value={dept}>
-                        {dept}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Switch id="active" defaultChecked={editingUser?.status === "active"} />
-                <Label htmlFor="active">Active User</Label>
-              </div>
+
+              {/* Buttons */}
               <div className="flex justify-end space-x-2 pt-4">
                 <Button
+                  type="button"
                   variant="outline"
                   onClick={() => {
-                    setIsAddDialogOpen(false)
-                    setEditingUser(null)
+                    setIsAddDialogOpen(false);
+                    setEditingUser(null);
                   }}
                 >
                   Cancel
                 </Button>
                 <Button
-                  onClick={() => {
-                    setIsAddDialogOpen(false)
-                    setEditingUser(null)
-                  }}
+                  type="submit"
+                  className="w-full bg-primary hover:bg-primary/90"
+                  disabled={isLoading}
                 >
-                  {editingUser ? "Update User" : "Add User"}
+                  {isLoading
+                    ? "Saving..."
+                    : editingUser
+                    ? "Update User"
+                    : "Add User"}
                 </Button>
               </div>
-            </div>
+            </form>
           </DialogContent>
         </Dialog>
-      </div>
-
-      {/* Summary cards */}
-      <div className="grid gap-6 md:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Users</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-card-foreground">{users.length}</div>
-            <p className="text-xs text-muted-foreground">{users.length - activeUsers} inactive</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Active Users</CardTitle>
-            <UserCheck className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-card-foreground">{activeUsers}</div>
-            <p className="text-xs text-muted-foreground">{Math.round((activeUsers / users.length) * 100)}% of total</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Expenses</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-card-foreground">${totalExpenses.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground">Across all users</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Avg per User</CardTitle>
-            <UserX className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-card-foreground">${avgExpensePerUser.toFixed(0)}</div>
-            <p className="text-xs text-muted-foreground">Average expenses</p>
-          </CardContent>
-        </Card>
       </div>
 
       {/* Filters */}
@@ -315,19 +297,6 @@ export function UserManagement() {
             </div>
             <div className="flex items-center space-x-2">
               <Filter className="h-4 w-4 text-muted-foreground" />
-              <Select value={roleFilter} onValueChange={setRoleFilter}>
-                <SelectTrigger className="w-32">
-                  <SelectValue placeholder="Role" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Roles</SelectItem>
-                  {roles.map((role) => (
-                    <SelectItem key={role} value={role}>
-                      {role}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="w-32">
                   <SelectValue placeholder="Status" />
@@ -338,62 +307,70 @@ export function UserManagement() {
                   <SelectItem value="inactive">Inactive</SelectItem>
                 </SelectContent>
               </Select>
-              <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
-                <SelectTrigger className="w-36">
-                  <SelectValue placeholder="Department" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Departments</SelectItem>
-                  {departments.map((dept) => (
-                    <SelectItem key={dept} value={dept}>
-                      {dept}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
             </div>
           </div>
         </CardContent>
       </Card>
-
       {/* Users table */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-card-foreground">All Users ({filteredUsers.length})</CardTitle>
+          <CardTitle className="text-card-foreground">
+            All Users ({filteredUsers.length})
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border">
-                  <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">User</th>
-                  <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Contact</th>
-                  <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Role</th>
-                  <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Department</th>
-                  <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Status</th>
-                  <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Expenses</th>
-                  <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Last Activity</th>
-                  <th className="text-right py-3 px-2 text-sm font-medium text-muted-foreground">Actions</th>
+                  <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">
+                    User
+                  </th>
+                  <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">
+                    Contact
+                  </th>
+                  <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">
+                    Status
+                  </th>
+                  <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">
+                    Expenses
+                  </th>
+                  <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">
+                    Last Activity
+                  </th>
+                  <th className="text-right py-3 px-2 text-sm font-medium text-muted-foreground">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {filteredUsers.map((user) => (
-                  <tr key={user.id} className="border-b border-border/50 hover:bg-muted/20">
+                  <tr
+                    key={user.id}
+                    className="border-b border-border/50 hover:bg-muted/20"
+                  >
                     <td className="py-3 px-2">
                       <div className="flex items-center space-x-3">
                         <Avatar className="h-8 w-8">
-                          <AvatarImage src={user.avatar || "/placeholder.svg"} />
+                          <AvatarImage
+                            src={user?.avatar || "/placeholder.svg"}
+                          />
                           <AvatarFallback>
-                            {user.name
+                            {user?.user_id?.name
                               .split(" ")
                               .map((n) => n[0])
                               .join("")}
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="text-sm font-medium text-foreground">{user.name}</p>
+                          <p className="text-sm font-medium text-foreground">
+                            {user?.user_id?.name}
+                          </p>
                           <p className="text-xs text-muted-foreground">
-                            Joined {new Date(user.joinedDate).toLocaleDateString()}
+                            Joined{" "}
+                            {new Date(
+                              user?.user_id?.createdAt
+                            ).toLocaleDateString()}
                           </p>
                         </div>
                       </div>
@@ -402,35 +379,38 @@ export function UserManagement() {
                       <div className="space-y-1">
                         <div className="flex items-center text-xs text-muted-foreground">
                           <Mail className="mr-1 h-3 w-3" />
-                          {user.email}
+                          {user?.user_id?.email}
                         </div>
                         <div className="flex items-center text-xs text-muted-foreground">
                           <Phone className="mr-1 h-3 w-3" />
-                          {user.phone}
+                          {user?.mobile}
                         </div>
                       </div>
                     </td>
                     <td className="py-3 px-2">
-                      <Badge variant="outline" className={roleColors[user.role] || "bg-muted/10 text-muted-foreground"}>
-                        {user.role}
-                      </Badge>
-                    </td>
-                    <td className="py-3 px-2 text-sm text-foreground">{user.department}</td>
-                    <td className="py-3 px-2">
-                      <Badge variant="outline" className={statusColors[user.status]}>
-                        {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+                      <Badge
+                        variant="outline"
+                        className={statusColors[user?.user_id?.status]}
+                      >
+                        {/* {user?.user_id?.status} */}
+                        {user?.user_id?.status.charAt(0).toUpperCase() +
+                          user?.user_id?.status.slice(1)}
                       </Badge>
                     </td>
                     <td className="py-3 px-2">
                       <div>
-                        <p className="text-sm font-medium text-foreground">${user.totalExpenses.toLocaleString()}</p>
-                        <p className="text-xs text-muted-foreground">{user.expenseCount} expenses</p>
+                        <p className="text-sm font-medium text-foreground">
+                          ${user?.totalExpenses?.toLocaleString() || 0}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {user?.expenseCount} expenses
+                        </p>
                       </div>
                     </td>
                     <td className="py-3 px-2">
                       <div className="flex items-center text-xs text-muted-foreground">
                         <Calendar className="mr-1 h-3 w-3" />
-                        {new Date(user.lastActivity).toLocaleDateString()}
+                        {new Date(user.updatedAt).toLocaleDateString()}
                       </div>
                     </td>
                     <td className="py-3 px-2 text-right">
@@ -443,8 +423,8 @@ export function UserManagement() {
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem
                             onClick={() => {
-                              setEditingUser(user)
-                              setIsAddDialogOpen(true)
+                              setEditingUser(user);
+                              setIsAddDialogOpen(true);
                             }}
                           >
                             <Edit className="mr-2 h-4 w-4" />
@@ -452,7 +432,9 @@ export function UserManagement() {
                           </DropdownMenuItem>
                           <DropdownMenuItem>View Expenses</DropdownMenuItem>
                           <DropdownMenuItem>Reset Password</DropdownMenuItem>
-                          <DropdownMenuItem>{user.status === "active" ? "Suspend" : "Activate"}</DropdownMenuItem>
+                          <DropdownMenuItem>
+                            {user.status === "active" ? "Suspend" : "Activate"}
+                          </DropdownMenuItem>
                           <DropdownMenuItem className="text-destructive">
                             <Trash2 className="mr-2 h-4 w-4" />
                             Delete User
@@ -464,15 +446,64 @@ export function UserManagement() {
                 ))}
               </tbody>
             </table>
-          </div>
+            <div className="flex justify-center items-center space-x-2 mt-4">
+              {/* Prev */}
+              <Button
+                onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
+                disabled={page === 1}
+                variant="outline"
+              >
+                Prev
+              </Button>
 
+              {/* First 5 pages */}
+              {[1, 2, 3, 4, 5].map(
+                (p) =>
+                  p <= totalPages && (
+                    <Button
+                      key={p}
+                      variant={p === page ? "default" : "outline"}
+                      onClick={() => setPage(p)}
+                    >
+                      {p}
+                    </Button>
+                  )
+              )}
+
+              {/* Dots if more pages */}
+              {totalPages > 6 && <span className="px-2">...</span>}
+
+              {/* Last Page */}
+              {totalPages > 5 && (
+                <Button
+                  variant={page === totalPages ? "default" : "outline"}
+                  onClick={() => setPage(totalPages)}
+                >
+                  {totalPages}
+                </Button>
+              )}
+
+              {/* Next */}
+              <Button
+                onClick={() =>
+                  setPage((prev) => Math.min(prev + 1, totalPages))
+                }
+                disabled={page === totalPages}
+                variant="outline"
+              >
+                Next
+              </Button>
+            </div>
+          </div>
           {filteredUsers.length === 0 && (
             <div className="text-center py-8">
-              <p className="text-muted-foreground">No users found matching your criteria.</p>
+              <p className="text-muted-foreground">
+                No users found matching your criteria.
+              </p>
             </div>
           )}
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
